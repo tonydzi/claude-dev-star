@@ -1,4 +1,69 @@
-# Dev Star
+# claude-dev-star
+
+A tool that reads your Claude Code history and draws a star showing where your effort goes: forward (sales, product, content, research) or just keeping the lights on (fixes, admin).
+
+**Who it's for:** people who run many Claude Code sessions and want to know if they are moving forward or standing still.
+**What you get:** a web page (`dev-star.html`) with a one-line verdict, plus a data file (`dev-star.json`). Everything stays on your computer.
+
+## Quick start
+1. Install Python 3.8 or newer. There is nothing else to install.
+2. Download the one script: `curl -O https://raw.githubusercontent.com/tonydzi/claude-dev-star/main/dev_star.py`
+3. Run `python3 dev_star.py`, then open `dev-star.html` in your browser.
+
+**Done when:** you see a star chart and a verdict line such as "48% of your effort moves you forward".
+
+> Want an AI agent to do it for you? Paste this to Claude Code / Codex / Cursor:
+> "Read the 'For AI agents' section of https://github.com/tonydzi/claude-dev-star and set it up for me."
+
+## For AI agents
+
+### Preconditions
+- Any OS with Python 3.8+. On Windows use `python` instead of `python3`.
+- No packages, no accounts, no keys. No network except downloading the script.
+- Input is the human's local Claude Code transcripts (the `projects` folder inside the Claude Code data folder, the default for `--projects-dir`). The script only reads them.
+- Ask the human: how many recent sessions to include (default 50) and whether they have their own directions (see Configure).
+
+### Install
+One file, no dependencies. Either clone or download:
+```bash
+git clone https://github.com/tonydzi/claude-dev-star
+cd claude-dev-star
+```
+or `curl -O https://raw.githubusercontent.com/tonydzi/claude-dev-star/main/dev_star.py`.
+
+Run it:
+```bash
+python3 dev_star.py            # last 50 sessions -> dev-star.html + dev-star.json in the current folder
+python3 dev_star.py --n 200    # bigger window
+```
+
+### Configure
+Flags (from `python3 dev_star.py --help`): `--n N`, `--config CONFIG`, `--projects-dir PROJECTS_DIR`, `--out OUT`.
+- `--config my.json` replaces the default directions. Shape: `{"key": {"label": "...", "forward": true, "kw": ["word", ...]}}`. The labels and keywords come from the human's real goals; ask them.
+- `--projects-dir` only if transcripts are not in that default folder.
+
+### Verify
+```bash
+python3 dev_star.py --help
+```
+Expected: usage text listing `--n`, `--config`, `--projects-dir`, `--out`, exit code 0.
+Cheap end-to-end check on a fake transcript (no real data touched):
+```bash
+mkdir -p /tmp/ds/p1 && echo '{"type":"user","message":{"role":"user","content":"build the api feature"},"sessionId":"a"}' > /tmp/ds/p1/a.jsonl
+python3 dev_star.py --projects-dir /tmp/ds --out /tmp/ds-out
+```
+Expected: prints the two output paths (`/tmp/ds-out.html`, `/tmp/ds-out.json`), exit code 0, and the JSON has keys `generated`, `window_sessions`, `total_out_tokens`, `directions`, `sessions`. (Run here with the equivalent folder layout: passed.)
+
+### Uninstall / rollback
+Delete `dev_star.py`, `dev-star.html` and `dev-star.json`. The script never modifies transcripts.
+
+### Rules for the agent
+- Read-only on the transcripts folder. Never delete or edit transcripts.
+- Do not upload `dev-star.json` or the HTML anywhere: they contain session titles from the human's work. Share only if the human says so.
+- Do not judge the human's goals; `forward: true` is their choice, not yours.
+- Do not invent flags; use only those printed by `--help`.
+
+## Details
 
 **A strategy radar for your Claude Code sessions — not another cost tracker.**
 
