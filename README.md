@@ -7,7 +7,7 @@ A tool that reads your Claude Code history and draws a star showing where your e
 
 ## Quick start
 1. Install Python 3.8 or newer. There is nothing else to install.
-2. Download the one script: `curl -O https://raw.githubusercontent.com/tonydzi/claude-dev-star/main/dev_star.py`
+2. Download the one script: `curl -O https://raw.githubusercontent.com/tonydzi/claude-dev-star/main/dev_star.py` (in Windows PowerShell write `curl.exe`, plain `curl` is a different command there), or clone the repo.
 3. Run `python3 dev_star.py`, then open `dev-star.html` in your browser.
 
 **Done when:** you see a star chart and a verdict line such as "48% of your effort moves you forward".
@@ -19,7 +19,7 @@ A tool that reads your Claude Code history and draws a star showing where your e
 
 ### Preconditions
 - Any OS with Python 3.8+. On Windows use `python` instead of `python3`.
-- No packages, no accounts, no keys. No network except downloading the script.
+- No packages, no accounts, no keys. No network for the script itself; the generated page asks Google Fonts for a typeface when you open it and falls back to a default font offline.
 - Input is the human's local Claude Code transcripts (the `projects` folder inside the Claude Code data folder, the default for `--projects-dir`). The script only reads them.
 - Ask the human: how many recent sessions to include (default 50) and whether they have their own directions (see Configure).
 
@@ -29,7 +29,7 @@ One file, no dependencies. Either clone or download:
 git clone https://github.com/tonydzi/claude-dev-star
 cd claude-dev-star
 ```
-or `curl -O https://raw.githubusercontent.com/tonydzi/claude-dev-star/main/dev_star.py`.
+or `curl -O https://raw.githubusercontent.com/tonydzi/claude-dev-star/main/dev_star.py` (`curl.exe` in Windows PowerShell).
 
 Run it:
 ```bash
@@ -47,12 +47,14 @@ Flags (from `python3 dev_star.py --help`): `--n N`, `--config CONFIG`, `--projec
 python3 dev_star.py --help
 ```
 Expected: usage text listing `--n`, `--config`, `--projects-dir`, `--out`, exit code 0.
-Cheap end-to-end check on a fake transcript (no real data touched):
+`--help` alone proves only that Python can load the script. For a real end-to-end check, use a fake transcript (no real data touched). This builds it with Python, so it works the same in bash, cmd and PowerShell, and writes into a new `ds` folder in the current directory:
 ```bash
-mkdir -p /tmp/ds/p1 && echo '{"type":"user","message":{"role":"user","content":"build the api feature"},"sessionId":"a"}' > /tmp/ds/p1/a.jsonl
-python3 dev_star.py --projects-dir /tmp/ds --out /tmp/ds-out
+python3 -c "import json,os; os.makedirs('ds/p1',exist_ok=True); f=open('ds/p1/a.jsonl','w'); [f.write(json.dumps(r)+'
+') for r in ({'type':'user','message':{'role':'user','content':'build the api feature'}},{'type':'assistant','message':{'id':'m1','usage':{'output_tokens':500}}})]; f.close()"
+python3 dev_star.py --projects-dir ds --out ds-out
+python3 -c "import json; d=json.load(open('ds-out.json')); print(d['window_sessions'], d['total_out_tokens'])"
 ```
-Expected: prints the two output paths (`/tmp/ds-out.html`, `/tmp/ds-out.json`), exit code 0, and the JSON has keys `generated`, `window_sessions`, `total_out_tokens`, `directions`, `sessions`. (Run here with the equivalent folder layout: passed.)
+Expected: the second command prints `ds-out.html  ds-out.json` and one line `500  1 sessions  * Product & features`; the third prints `1 500`. Sessions with under 200 output tokens are skipped on purpose, so a fixture without an assistant record with `output_tokens` would also exit 0 but report 0 sessions: always check `window_sessions`. Remove `ds`, `ds-out.html`, `ds-out.json` afterwards. (Run here, same layout: passed.)
 
 ### Uninstall / rollback
 Delete `dev_star.py`, `dev-star.html` and `dev-star.json`. The script never modifies transcripts.
