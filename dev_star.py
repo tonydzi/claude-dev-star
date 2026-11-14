@@ -72,7 +72,7 @@ def scan_session(path):
     out_by_msg = {}
     t0 = t1 = None
     try:
-        with open(path, errors="replace") as fh:
+        with open(path, encoding="utf-8", errors="replace") as fh:
             for line in fh:
                 try:
                     rec = json.loads(line)
@@ -257,16 +257,17 @@ def main():
     args = ap.parse_args()
     directions = DEFAULT_DIRECTIONS
     if args.config:
-        directions = json.load(open(args.config))
+        with open(args.config, encoding="utf-8") as cf:
+            directions = json.load(cf)
     data = build(args.n, directions, args.projects_dir)
-    with open(args.out + ".json", "w") as fh:
+    with open(args.out + ".json", "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
     html = (TEMPLATE.replace("__DATA__", json.dumps(data, ensure_ascii=False))
             .replace("__WINDOW__", str(data["window_sessions"]))
             .replace("__TOTAL__", f"{data['total_out_tokens']:,}")
             .replace("__FEED__", str(FEED_THRESHOLD))
             .replace("__GEN__", data["generated"][:16].replace("T", " ")))
-    with open(args.out + ".html", "w") as fh:
+    with open(args.out + ".html", "w", encoding="utf-8") as fh:
         fh.write(html)
     print(f"{args.out}.html  {args.out}.json")
     for k, d in sorted(data["directions"].items(), key=lambda x: -x[1]["out_tokens"]):
